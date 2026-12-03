@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild Fig 4C boxplot including DeepPT — with and without legend."""
+"""Rebuild Fig 4C boxplot including DeepPT-Style and ST-Net — with/without legend + legend-only."""
 
 from pathlib import Path
 
@@ -10,15 +10,16 @@ import seaborn as sns
 
 BASE = Path("/Users/scui2/ST/Colorectal_Cancer_HE_patches")
 GEP = BASE / "Gene_Expression_Prediction"
-OUT_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/R1_M3_DeepPT/results")
+OUT_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/baseline_stnet/results")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-VISUAL = BASE / "Visual"
-VISUAL.mkdir(parents=True, exist_ok=True)
-FIG_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/R1_M3_DeepPT")
+FIG_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/baseline_stnet")
+COMP_DIR = Path("/Users/scui2/Desktop/STpath_submission_figures") / "Fig4C_components"
+COMP_DIR.mkdir(parents=True, exist_ok=True)
 
 model_files = {
     "ResNet50": GEP / "180genes_ResNet50_regular_correlations.csv",
     "DeepPT-Style": GEP / "180genes_DeepPT_regular_correlations.csv",
+    "ST-Net-Style": GEP / "180genes_STNet_regular_correlations.csv",
     "CONCH": GEP / "180genes_CONCH_regular_correlations.csv",
     "Prov-GigaPath": GEP / "180genes_ProvGigPath_regular_correlations.csv",
     "UNI2-h": GEP / "180genes_UNI2h_regular_correlations.csv",
@@ -29,6 +30,7 @@ model_files = {
 color_palette = {
     "ResNet50": "#FEF0DE",
     "DeepPT-Style": "#A6CEE3",
+    "ST-Net-Style": "#7FC97F",
     "CONCH": "#C43E96",
     "Prov-GigaPath": "#DEDBEE",
     "UNI2-h": "#06948E",
@@ -47,6 +49,7 @@ cell_type_order = [
 model_order = [
     "ResNet50",
     "DeepPT-Style",
+    "ST-Net-Style",
     "CONCH",
     "Prov-GigaPath",
     "UNI2-h",
@@ -90,11 +93,23 @@ for model_name, path in model_files.items():
         )
 
 boxplot_df = pd.DataFrame(rows)
-boxplot_df.to_csv(OUT_DIR / "fig4c_boxplot_data_with_DeepPT.csv", index=False)
+boxplot_df.to_csv(OUT_DIR / "fig4c_boxplot_data_with_STNet.csv", index=False)
+
+
+def legend_handles():
+    return [
+        mpatches.Patch(
+            facecolor=color_palette[m],
+            edgecolor="black",
+            linewidth=1.5,
+            label=m,
+        )
+        for m in model_order
+    ]
 
 
 def make_plot(with_legend: bool) -> None:
-    plt.figure(figsize=(20, 8))
+    plt.figure(figsize=(22, 8))
     sns.boxplot(
         data=boxplot_df,
         x="Cell_Type",
@@ -115,7 +130,7 @@ def make_plot(with_legend: bool) -> None:
         order=cell_type_order,
         hue_order=model_order,
         palette=color_palette,
-        size=5,
+        size=4.5,
         alpha=0.7,
         dodge=True,
         jitter=0.25,
@@ -142,21 +157,12 @@ def make_plot(with_legend: bool) -> None:
     plt.grid(True, alpha=0.3, linewidth=1)
 
     if with_legend:
-        handles = [
-            mpatches.Patch(
-                facecolor=color_palette[m],
-                edgecolor="black",
-                linewidth=1.5,
-                label=m,
-            )
-            for m in model_order
-        ]
         leg = plt.legend(
-            handles=handles,
+            handles=legend_handles(),
             title="",
             loc="center left",
             bbox_to_anchor=(1.01, 0.5),
-            fontsize=16,
+            fontsize=15,
             frameon=True,
             fancybox=False,
             edgecolor="black",
@@ -168,25 +174,49 @@ def make_plot(with_legend: bool) -> None:
         )
         for text in leg.get_texts():
             text.set_fontweight("bold")
-        plt.tight_layout(rect=[0, 0, 0.86, 1])
+        plt.tight_layout(rect=[0, 0, 0.84, 1])
     else:
         plt.tight_layout()
 
-    suffix = "_with_legend" if with_legend else ""
-    out_name = f"Fig4C_7Models_with_DeepPT{suffix}.png"
-    paths = [
-        OUT_DIR / out_name,
-        FIG_DIR / out_name,
-        VISUAL / f"7_Models_Cell_Type_Markers_Boxplot_with_DeepPT{suffix}.png",
-    ]
+    suffix = "_with_legend" if with_legend else "_no_legend"
+    out_name = f"Fig4C_8Models_with_STNet{suffix}.png"
+    paths = [OUT_DIR / out_name, FIG_DIR / out_name, COMP_DIR / out_name]
     for p in paths:
         plt.savefig(p, dpi=300, bbox_inches="tight", facecolor="white")
         print(f"Saved {p}")
     plt.close()
 
 
+def save_legend_only() -> None:
+    fig = plt.figure(figsize=(3.2, 4.2))
+    leg = fig.legend(
+        handles=legend_handles(),
+        loc="center",
+        fontsize=14,
+        frameon=True,
+        fancybox=False,
+        edgecolor="black",
+        framealpha=1.0,
+        borderpad=0.6,
+        handlelength=1.4,
+        handleheight=1.0,
+        labelspacing=0.45,
+    )
+    for text in leg.get_texts():
+        text.set_fontweight("bold")
+    for p in [
+        OUT_DIR / "Fig4C_legend_only_with_STNet.png",
+        FIG_DIR / "Fig4C_legend_only_with_STNet.png",
+        COMP_DIR / "Fig4C_legend_only.png",
+    ]:
+        fig.savefig(p, dpi=600, bbox_inches="tight", facecolor="white")
+        print(f"Saved {p}")
+    plt.close(fig)
+
+
 make_plot(with_legend=False)
 make_plot(with_legend=True)
+save_legend_only()
 
 summary = (
     boxplot_df.groupby(["Model", "Cell_Type"])["Regular_Correlation"]

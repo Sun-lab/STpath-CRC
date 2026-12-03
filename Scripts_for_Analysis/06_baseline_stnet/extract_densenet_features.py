@@ -23,7 +23,7 @@ PATCH_ROOTS = [
     BASE,
     Path("/Users/scui2/Desktop/FredHutch_Colorectal/HE_patches"),
 ]
-OUT_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/R1_M3_STNet/results")
+OUT_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/baseline_stnet/results")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 BATCH_SIZE = 16

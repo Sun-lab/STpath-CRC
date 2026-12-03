@@ -26,7 +26,7 @@ BASE = Path("/Users/scui2/ST/Colorectal_Cancer_HE_patches")
 GEP = BASE / "Gene_Expression_Prediction"
 DN_PT = GEP / "combined_features_Predictor_genes_DenseNet121.pt"
 VIRCHOW2_CSV = GEP / "180genes_regular_correlations.csv"
-OUT_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/R1_M3_STNet")
+OUT_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/baseline_stnet")
 RESULTS = OUT_DIR / "results"
 RESULTS.mkdir(parents=True, exist_ok=True)
 

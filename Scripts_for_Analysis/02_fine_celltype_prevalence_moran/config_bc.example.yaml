@@ -7,7 +7,7 @@
 #   3. Point metrics_csv to existing Combined LOIO CSVs when available (skip retrain).
 #   4. Ensure Visium array_row / array_col are reachable via positions.* below.
 #   5. Run:
-#        python run_finetype_predictivity.py --config config.yaml --step plots
+#        python run_fine_celltype_analysis.py --config config.yaml --step plots
 #      or --step all to build props/features/train then plot.
 #
 # Algorithm (must match CRC SI methods; do not change without updating both cancers):

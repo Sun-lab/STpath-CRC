@@ -51,54 +51,31 @@ The framework predicts proportions for 5 major cell types:
 ## Repository Structure
 
 ```
-STPath_COAD/
-├── Scripts_for_Analysis/          # Scripts for generating manuscript figures
-│   ├── Figure2_scRNAseq_data_analysis.py
-│   ├── Figure3_UMAP_Contri_RegressOut.py
-│   ├── Figure4_Xgboost_comparison.py
-│   ├── Figure5_Consistency.py
-│   ├── Figure6_Soft_Segmentation.py
-│   ├── Figure7_TCGA_COAD_Survival.py
-│   ├── FigureS7_TCGA_COAD_Analysis.py
-│   ├── FigureS10_expression_prediction.py
-│   ├── FigureS11_Cell_Type_Distribution_Analysis.py
-│   ├── FigureS13_Compare_BRCA_COAD_Feature_Importance.py
-│   ├── Table1_TCGA.py
-│   └── Sup_file_S3_Make_Important_Features.py
-│
-├── Workflow/                      # Complete analysis workflow
+STpath-CRC/
+├── Workflow/                      # End-to-end training pipeline (run first)
 │   ├── StepA_Data_Preparation/
-│   │   ├── CARD_STData_Preparation_*.py
-│   │   └── Create_patches_images_*.py
-│   │
 │   ├── StepB_Cell_Type_Deconvolution/
-│   │   ├── CARD_Deconvolution_*.R
-│   │   ├── CARD_Results_Validation_*.py
-│   │   └── CARD_Results_Vis_Prepare_*.py
-│   │
 │   ├── StepC_Feature_Extraction_and_Train_Models/
-│   │   ├── Precompute_Features_Using_Foundation_Models_COAD.py
-│   │   ├── COAD_XGBoost_Prediction.py
-│   │   ├── COAD_XGBoost_WithinSample.py
-│   │   └── Compare_TIFF_JPG_Features.py
-│   │
 │   └── StepD_TCGA_Data_Preparation/
-│       └── TCGA_COAD_DCM_to_TIFF.py
 │
-├── Figures/                       # Manuscript figures (Figure1–6, Figure_S1–S17)
-├── config_template.yaml           # Configuration template
-├── README.md                      # This file
-└── LICENSE                        # License information
+├── Scripts_for_Analysis/          # Downstream analyses in manuscript order
+│   ├── 01_scRNAseq_reference_analysis.py
+│   ├── 02_fine_celltype_prevalence_moran/   # YAML-configurable (CRC / BC)
+│   ├── 03_feature_umap_and_contribution.py
+│   ├── 04_ml_model_comparison_all_celltypes.py
+│   ├── 05_xgboost_loio_comparison_crc.py
+│   ├── 06_baseline_stnet/
+│   ├── 07_baseline_deeppt/
+│   ├── 08_… through 18_…                  # see Scripts_for_Analysis/README.md
+│   └── README.md
+│
+├── Figures/                       # Figure1–6, Figure_S1–S17
+├── config_template.yaml
+├── README.md
+└── LICENSE
 ```
 
-### Revision analyses (Science Advances R1/R2)
-
-| Path | Description |
-|---|---|
-| `Scripts_for_Analysis/R2_M1_FineType_Predictivity/` | **Fine subtypes vs CARD prevalence / Moran’s I** (R2 Major 1). YAML-configurable for CRC and BC reuse — see that folder’s README. |
-| `Scripts_for_Analysis/R1_responses/` | Additional reviewer-response scripts (LISI, MuSiC bridge, ST-Net–style baseline, DeepPT, Cox forest). |
-
-Figures in `Figures/` were refreshed for the R2 resubmission (`Figure1.png` includes the updated schematic; `Figure_S1.png` is the fine-type prevalence / Moran panel figure).
+**How to use:** (1) run `Workflow/` Steps A→C to prepare data and train models; (2) run numbered scripts under `Scripts_for_Analysis/` for the analysis / figure panels you need. Step-by-step mapping is in [`Scripts_for_Analysis/README.md`](Scripts_for_Analysis/README.md).
 
 ## Workflow Overview
 

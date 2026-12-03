@@ -13,7 +13,7 @@ Protocol matches ResNet50 simplified CV in COAD_GeneExpression_Prediction.py:
 Outputs:
   Gene_Expression_Prediction/180genes_DeepPT_regular_correlations.csv
   Gene_Expression_Prediction/180genes_DeepPT_partial_correlations_clr.csv
-  Figures/R1_M3_DeepPT/results/...
+  Figures/baseline_deeppt/results/...
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from torch.utils.data import DataLoader, TensorDataset
 # Paths
 # ---------------------------------------------------------------------------
 BASE = Path("/Users/scui2/ST/Colorectal_Cancer_HE_patches/Gene_Expression_Prediction")
-OUT_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/R1_M3_DeepPT")
+OUT_DIR = Path("/Users/scui2/Desktop/STpath_COAD/Figures/baseline_deeppt")
 RESULTS = OUT_DIR / "results"
 RESULTS.mkdir(parents=True, exist_ok=True)
 

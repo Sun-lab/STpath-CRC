@@ -1,278 +1,108 @@
 # Scripts for Analysis
 
-This directory contains scripts for generating all figures, supplementary figures, tables, and supplementary files for the STPath manuscript. These scripts analyze the results from trained models and generate publication-ready visualizations.
+Downstream analyses and figure-generation scripts for STpath-CRC.  
+Run these **after** the training workflow in `../Workflow/` (data prep → CARD → features → XGBoost).
 
-## Main Figures
+Scripts are numbered in **manuscript order**. Each step lists the script(s) and the main / SI panels they support.
 
-### Figure 2: Single-cell RNA-seq Data Analysis
-- **Script**: `Figure2_scRNAseq_data_analysis.py`
-- **Purpose**: Analyzes single-cell RNA-seq data for colorectal cancer, performs cell type annotation and deconvolution validation
-- **Key Features**:
-  - Single-cell data preprocessing and quality control
-  - Cell type clustering and annotation
-  - UMAP visualization of cell populations
-  - Marker gene identification and validation
-  - Cell type deconvolution benchmarking
+---
 
+## Pipeline at a glance
 
-### Figure 3: UMAP Analysis with Contribution Regression
-- **Script**: `Figure3_UMAP_Contri_RegressOut.py`
-- **Purpose**: Performs UMAP dimensionality reduction of foundation model features with regression of confounding factors
-- **Key Features**:
-  - Feature extraction from trained foundation models
-  - Batch effect and technical variation regression
-  - UMAP visualization of tissue morphology
-  - Contribution analysis of different factors
+| Step | What it does | Script(s) | Figures |
+|---:|---|---|---|
+| 1 | scRNA-seq reference, markers, CARD validation context | `01_scRNAseq_reference_analysis.py` | Fig. 2 |
+| 2 | Fine subtypes vs pan-APC: LOIO *r*, CARD prevalence, Moran’s *I* | `02_fine_celltype_prevalence_moran/` | Fig. S1 |
+| 3 | Foundation-feature UMAP + contribution / complementarity | `03_feature_umap_and_contribution.py` | Fig. 3, S2–S4 |
+| 4 | Classical ML vs XGBoost for all five cell types | `04_ml_model_comparison_all_celltypes.py` | Fig. 3B–C |
+| 5 | Combined / single-encoder LOIO performance (CRC) | `05_xgboost_loio_comparison_crc.py` | Fig. 4 |
+| 6 | ST-Net–style DenseNet + multi-gene baseline | `06_baseline_stnet/` | Fig. 4C |
+| 7 | DeepPT baseline | `07_baseline_deeppt/` | Fig. 4C |
+| 8 | Gene-expression panels & pan-APC related SI plots | `08_gene_expression_and_panAPC_panels.py` | Fig. S2 |
+| 9 | Cohort mixing (iLISI) on embeddings | `09_lisi_batch_effect.py` | Fig. S5 |
+| 10 | Within-sample (naive) CV vs LOIO | `10_naive_cv_performance.py` | Fig. S5 |
+| 11 | Soft tissue segmentation from predicted proportions | `11_soft_segmentation.py` | Fig. S8 |
+| 12 | Prediction consistency / robustness | `12_consistency_analysis.py` | Fig. 5 related |
+| 13 | TCGA bulk RNA-seq vs STpath (MuSiC) | `13_tcga_bulk_music_validation.py` | Fig. S9 |
+| 14 | TCGA distance-based Cox models | `14_tcga_cox_forest_distances.R` | Fig. 5C |
+| 15 | TCGA-COAD WSI spatial summaries | `15_tcga_coad_spatial_analysis.py` | Fig. 5–6 |
+| 16 | Breast LOIO comparison (see also STpath-BRCA) | `16_xgboost_loio_comparison_breast.py` | Fig. 6 |
+| 17 | Important Combined features (CRC) | `17_important_features_crc.py` | Data S |
+| 18 | Important Combined features (breast) | `18_important_features_breast.py` | Data S |
 
-### Figure 4: XGBoost Model Comparison for Colorectal Cancer
-- **Script**: `Figure4_Xgboost_comparison_Colorectal.py`
-- **Purpose**: Compares cell type proportion prediction performance across different foundation models for COAD
-- **Key Features**:
-  - Model performance comparison (R², MAE)
-  - Cell type-specific prediction accuracy
-  - Foundation model benchmark analysis
-  - Spatial visualization of predictions
-  - Gene expression prediction validation
+Schematic / workflow panels (Fig. 1, S13–S15) are under `../Figures/` and do not need separate analysis scripts here. Breast-only SI panels (S10, S16–S17) are maintained in the BRCA repository.
 
-### Figure 5: Model Consistency Analysis
-- **Script**: `Figure5_Consistency_Analysis.py`
-- **Purpose**: Analyzes consistency and robustness of STPath model predictions across different conditions
-- **Key Features**:
-  - Prediction reproducibility across different regions
-  - Model sensitivity to image perturbations
-  - Cross-sample consistency metrics
-  - Reliability analysis for clinical applications
+---
 
-### Figure 6: TCGA COAD Analysis
-- **Script**: `Figure6_TCGA_COAD_Analysis.py`
-- **Purpose**: Applies STPath to TCGA COAD whole slide images for large-scale cell type quantification
-- **Key Features**:
-  - Whole slide image processing and tile extraction
-  - Cell type proportion prediction for TCGA cohort
-  - Hexagonal spatial heatmap generation
-  - Distance-to-tumor analysis
-  - Clinical correlation analysis
+## Step details
 
-### Figure 7: XGBoost Model Comparison for Breast Cancer
-- **Script**: `Figure7_Xgboost_comparison_Breast.py`
-- **Purpose**: Compares cell type proportion prediction performance across different foundation models for BRCA
-- **Key Features**:
-  - Cross-cancer validation of STPath framework
-  - Model performance comparison for breast cancer
-  - Cell type-specific prediction accuracy for BRCA
-  - Foundation model generalization analysis
+### 1 — scRNA-seq reference (`01_…`)
+Process the colorectal scRNA-seq reference, annotate major lineages, and support CARD marker / deconvolution validation for Figure 2.
 
-## Supplementary Figures
+### 2 — Fine cell-type prevalence & Moran’s *I* (`02_…/`)
+YAML-configurable pipeline for CRC and BC:
 
-### Figure S1 (R2): Fine cell-type predictivity vs prevalence / Moran’s I
-- **Script**: `R2_M1_FineType_Predictivity/run_finetype_predictivity.py`
-- **Config**: `R2_M1_FineType_Predictivity/config_crc.example.yaml` (BC: `config_bc.example.yaml`)
-- **Purpose**: Combined LOIO Pearson *r* for pan-APC vs B / Myeloid / Plasma / Mast, related to CARD prevalence and two-stage Moran’s *I*
-- **Docs**: `R2_M1_FineType_Predictivity/README.md` (breast-cancer coauthors should start here)
+```bash
+cd 02_fine_celltype_prevalence_moran
+cp config_crc.example.yaml config.yaml   # or config_bc.example.yaml
+python run_fine_celltype_analysis.py --config config.yaml --step plots
+```
 
-### Legacy helper (pre-R2 S1 panels)
-- **Script**: `FigureS1.py`
-- **Purpose**: Earlier pan-APC / gene-expression helper panels (numbering superseded in R2)
+See `02_fine_celltype_prevalence_moran/README.md` for the two-stage Moran definition and BC checklist.
 
-### Figure S2-S4: Cross-reference Figures
-- **Script**: `FigureS2-S4.py`
-- **Purpose**: Documentation script referencing other scripts for supplementary figures S2-S4
-- **Content**:
-  - Figure S2: See `Figure3_UMAP_Contri_RegressOut.py`
-  - Figure S3: See `Figure5_Consistency_Analysis.py`
-  - Figure S4: See `FigureS6_Quant_Soft_Segmentation.py`
+### 3–5 — Features, classical ML, CRC LOIO (`03_`–`05_`)
+UMAP of foundation embeddings (with/without important features), classical ML benchmarks, and main CRC XGBoost LOIO comparison across encoders and the Combined model.
 
-### Figure S6: Quantitative Soft Segmentation Analysis
-- **Script**: `FigureS6_Quant_Soft_Segmentation.py`
-- **Purpose**: Performs probabilistic soft tissue segmentation analysis for spatial transcriptomics data
-- **Key Features**:
-  - Soft segmentation of tissue regions
-  - Probabilistic cell type assignment
-  - Spatial uncertainty quantification
-  - Comparison with hard segmentation approaches
+### 6–7 — External-style baselines (`06_`, `07_`)
+ST-Net–like DenseNet-121 + multi-output MLP, and DeepPT, trained under the same LOIO splits for fair comparison on gene / cell-type targets.
 
-### Figure S8: Naive Cross-Validation Performance
-- **Script**: `FigureS8_Naive_CV_performance.py`
-- **Purpose**: Evaluates naive cross-validation performance using 80/20 train-test split
-- **Key Features**:
-  - Within-sample cross-validation (80% train, 20% test)
-  - Performance metrics for all 5 cell types
-  - Comparison across all foundation models
-  - Baseline performance benchmarking
+### 8–11 — SI diagnostics (`08_`–`11_`)
+Gene-expression examples, iLISI cohort mixing, naive within-sample CV, and soft segmentation heatmaps.
 
-## Supplementary Files
+### 12–15 — Consistency & TCGA (`12_`–`15_`)
+Robustness checks, bulk MuSiC concordance, Cox models on directed spatial distances, and TCGA-COAD slide-level analyses.
 
-### Supplementary File 3: Important Features for Colorectal Cancer
-- **Script**: `Sup_file3_Make_Important_Features_Colorectal.py`
-- **Purpose**: Extracts and processes important features from trained XGBoost models for COAD
-- **Key Features**:
-  - Feature importance calculation from XGBoost models
-  - Top 30% most important features extraction
-  - Multi-model feature comparison
-  - Excel file generation with formatted feature tables
+### 16–18 — Breast transfer & feature tables (`16_`–`18_`)
+Breast LOIO summary plots (full BRCA workflow lives in STpath-BRCA) and export of important Combined features.
 
-### Supplementary File 4: Important Features for Breast Cancer
-- **Script**: `Sup_file4_Make_Important_Features_Breast.py`
-- **Purpose**: Extracts and processes important features from trained XGBoost models for BRCA
-- **Key Features**:
-  - Feature importance calculation from XGBoost models
-  - Top 30% most important features extraction
-  - Cross-cancer feature comparison capability
-  - Excel file generation with formatted feature tables
- 
-### Figure 1 and Figure S9, S10, S11 are schematic or workflow figures.
-### Figure S5 and Figure S7 are related to breast cancer, please refer to STpath-BRCA
+---
 
-
-## Directory Structure
+## Directory tree
 
 ```
 Scripts_for_Analysis/
-├── README.md                                          # This file
-├── Figure2_scRNAseq_data_analysis.py                 # Main Figure 2
-├── Figure3_UMAP_Contri_RegressOut.py                 # Main Figure 3
-├── Figure4_Xgboost_comparison_Colorectal.py          # Main Figure 4 (COAD)
-├── Figure5_Consistency_Analysis.py                    # Main Figure 5
-├── Figure6_TCGA_COAD_Analysis.py                      # Main Figure 6
-├── Figure7_Xgboost_comparison_Breast.py              # Main Figure 7 (BRCA)
-├── FigureS1.py                                        # Supplementary Figure S1
-├── FigureS2-S4.py                                     # Cross-reference for S2-S4
-├── FigureS6_Quant_Soft_Segmentation.py               # Supplementary Figure S6
-├── FigureS8_Naive_CV_performance.py                  # Supplementary Figure S8
-├── Sup_file3_Make_Important_Features_Colorectal.py   # Supplementary File 3 (COAD)
-└── Sup_file4_Make_Important_Features_Breast.py       # Supplementary File 4 (BRCA)
+├── README.md
+├── 01_scRNAseq_reference_analysis.py
+├── 02_fine_celltype_prevalence_moran/
+│   ├── README.md
+│   ├── run_fine_celltype_analysis.py
+│   ├── config_crc.example.yaml
+│   └── config_bc.example.yaml
+├── 03_feature_umap_and_contribution.py
+├── 04_ml_model_comparison_all_celltypes.py
+├── 05_xgboost_loio_comparison_crc.py
+├── 06_baseline_stnet/
+├── 07_baseline_deeppt/
+├── 08_gene_expression_and_panAPC_panels.py
+├── 09_lisi_batch_effect.py
+├── 10_naive_cv_performance.py
+├── 11_soft_segmentation.py
+├── 12_consistency_analysis.py
+├── 13_tcga_bulk_music_validation.py
+├── 14_tcga_cox_forest_distances.R
+├── 15_tcga_coad_spatial_analysis.py
+├── 16_xgboost_loio_comparison_breast.py
+├── 17_important_features_crc.py
+└── 18_important_features_breast.py
 ```
 
-## Usage
+## Prerequisites
 
-### Prerequisites
+1. Finish `../Workflow/` Steps A–C (and D if running TCGA scripts).
+2. Point hard-coded data roots inside scripts (or YAML for step 2) to your local paths.
+3. Typical Python stack: `torch`, `xgboost`, `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`, `scanpy` / `anndata` as needed; R scripts need `survival`, `dplyr`, `ggplot2`.
 
-1. **Completed Workflow Steps**: Ensure you have completed the workflow steps in `../Workflow/`:
-   - StepA: Spatial transcriptomics data preparation and CARD deconvolution
-   - StepB: Feature extraction with foundation models
-   - StepC: XGBoost model training for all cell types
+## Notes
 
-2. **Data Paths**: Update data paths in each script to match your local directory structure:
-   - Training features from foundation models
-   - CARD deconvolution results
-   - Trained XGBoost models
-   - Spatial coordinates and metadata
-
-3. **HuggingFace Tokens**: Some scripts require HuggingFace authentication for accessing foundation models:
-   ```python
-   login(token="your_huggingface_token")
-   ```
-
-## Dependencies
-
-### Core Libraries
-- Python 3.8+
-- PyTorch 2.0+
-- NumPy
-- Pandas
-- Matplotlib
-- Seaborn
-
-### Machine Learning
-- scikit-learn
-- XGBoost
-- SciPy
-
-### Bioinformatics
-- Scanpy (for single-cell analysis)
-- AnnData
-
-### Foundation Models
-- timm
-- CONCH (open_clip_custom)
-- HuggingFace Hub
-
-### Utilities
-- tqdm
-- Pillow (PIL)
-- openpyxl (for Excel file generation)
-- pickle
-
-Install all dependencies:
-```bash
-pip install torch numpy pandas matplotlib seaborn scikit-learn xgboost scipy scanpy anndata timm pillow openpyxl tqdm
-```
-
-For foundation models, follow specific installation instructions in `../Workflow/StepB_Feature_Extraction/`.
-
-## Data Requirements
-
-### Input Data
-1. **Trained XGBoost Models**: From `../Workflow/StepC_Feature_Extraction_and_Train_Models/`
-2. **CARD Deconvolution Results**: Cell type proportions from CARD
-3. **Foundation Model Features**: Extracted features from histopathology images
-4. **Spatial Coordinates**: Spot/tile locations for visualization
-5. **Single-cell Reference**: scRNA-seq data for validation (Figure 2)
-6. **TCGA Data**: Whole slide images and clinical data (Figure 6)
-
-### Cell Type Nomenclature
-
-**Colorectal Cancer**:
-- Cancer Cells (Colorectal carcinoma, Adenoma, and Serrated-specific cells)
-- Stromal Cells (Fibroblasts, Endothelial cells)
-- Normal Epithelial Cells (Goblet cells, Absorptive colonocytes, Enteroendocrine cells, Tuft cells)
-- T Cells (CD4+ and CD8+ T lymphocytes)
-- pan-APC Cells (B cells + Myeloid cells + Plasma cells + Mast cells)
-
-**Breast Cancer**:
-- Cancer Cells 
-- Stromal Cells (Cancer-associated Fibroblasts, Perivascular-Like cells, Endothelial cells)
-- Normal Epithelial Cells
-- T Cells  (CD4+ and CD8+ T lymphocytes)
-- pan-APC Cells (B cells + Myeloid cells + Plasma cells)
-
-### Foundation Models
-1. **Conch**: Contrastive learning-based foundation model
-2. **ProvGigapath**: Providence Gigapath foundation model
-3. **Virchow**: Virchow foundation model (v1)
-4. **Virchow2**: Virchow foundation model (v2)
-5. **UNI2h**: Universal pathology foundation model (2-headed)
-6. **ResNet50**: Baseline CNN model (ImageNet pretrained)
-
-### Intermediate Files
-- `*.pkl` - Pickle files with processed results
-- `*.pt` - PyTorch tensors with predictions and features
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Missing Data Paths**: Update all file paths to match your directory structure
-2. **HuggingFace Authentication**: Ensure valid token for foundation model access
-3. **Memory Issues**: Some scripts require significant RAM (16GB+ recommended)
-4. **GPU Requirements**: Foundation model inference benefits from GPU acceleration
-
-### Performance Tips
-
-- Use GPU for faster feature extraction and model inference
-- Process samples in batches to manage memory usage
-- Cache extracted features to avoid redundant computation
-- Use multiple CPU cores for parallel processing where available
-
-## Citation
-
-If you use these scripts, please cite:
-
-```bibtex
-@article{stpath2026,
-  title={STPath: Cell Type Deconvolution from Histopathology using Foundation Models},
-  author={Cui, Saishi and others},
-  journal={[Journal Name]},
-  year={2026}
-}
-```
-
-## Contact
-
-For questions or issues, please contact:
-- Saishi Cui (scui2@example.edu)
-- Open an issue on GitHub
-
-## License
-
-[License information to be added]
+- Training tensors and model checkpoints stay **outside** this repo (large files).
+- Step 2 is the recommended entry point for breast-cancer collaborators who only need to reproduce fine-subtype prevalence / Moran analyses with their own CARD labels.

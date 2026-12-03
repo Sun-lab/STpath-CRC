@@ -35,7 +35,7 @@ PROJECT_ROOT = Path("/Users/scui2/Desktop/STpath_COAD")
 DATA_ROOT = Path("/Users/scui2/ST/Colorectal_Cancer_HE_patches")
 FEATURE_DIR = DATA_ROOT / "Training_features"
 XGBOOST_DIR = DATA_ROOT / "xgboost_prediction"
-OUTPUT_DIR = PROJECT_ROOT / "Figures" / "R1_M5_LISI"
+OUTPUT_DIR = PROJECT_ROOT / "Figures" / "lisi_batch_effect"
 
 CELL_TYPE = "Cancer Cells"
 COHORT_ORDER = ["Fred Hutch", "HEST-1K", "HTAN"]
@@ -913,16 +913,16 @@ def save_outputs(
         json.dump(configuration, handle, indent=2)
 
     mixing_fig, forest_fig = create_figures(patient_lisi, bootstrap_summary)
-    _save_figure(mixing_fig, "R1_M5_iLISI_cohort_mixing")
-    _save_figure(forest_fig, "R1_M5_iLISI_forest")
+    _save_figure(mixing_fig, "iLISI_cohort_mixing")
+    _save_figure(forest_fig, "iLISI_forest")
 
     mixing_gray, forest_gray = create_figures(
         patient_lisi,
         bootstrap_summary,
         grayscale=True,
     )
-    _save_figure(mixing_gray, "R1_M5_iLISI_cohort_mixing_grayscale", dpi=300)
-    _save_figure(forest_gray, "R1_M5_iLISI_forest_grayscale", dpi=300)
+    _save_figure(mixing_gray, "iLISI_cohort_mixing_grayscale", dpi=300)
+    _save_figure(forest_gray, "iLISI_forest_grayscale", dpi=300)
 
     caption = (
         "Quantitative assessment of cohort-associated structure in Figure 3A. "

@@ -1,6 +1,5 @@
-"""Complete Figure 3B/3C analyses for all five colorectal cell types.
+"""ML model comparison (XGBoost / RF / Lasso / MLP) for all five colorectal cell types (Figure 3).
 
-This revision helper:
 1. Reuses the original hyperparameters to run LOIO comparisons for the three
    cell types omitted from the original MLP/Lasso/Random Forest benchmark.
 2. Recreates the Figure 3B performance component for all five cell types.
@@ -9,7 +8,7 @@ This revision helper:
 
 Training data and model outputs remain outside the Git repository under
 ``~/ST/Colorectal_Cancer_HE_patches``. Publication-ready figure components
-are written to ``Figures/R1_m4_components`` in this repository.
+are written to ``Figures/ml_model_comparison_components`` in this repository.
 """
 
 from __future__ import annotations
@@ -40,7 +39,7 @@ DATA_ROOT = Path.home() / "ST" / "Colorectal_Cancer_HE_patches"
 FEATURES_DIR = DATA_ROOT / "Training_features"
 MODEL_COMPARISON_DIR = DATA_ROOT / "model_comparison"
 XGBOOST_DIR = DATA_ROOT / "xgboost_prediction"
-OUTPUT_DIR = REPO_ROOT / "Figures" / "R1_m4_components"
+OUTPUT_DIR = REPO_ROOT / "Figures" / "ml_model_comparison_components"
 
 CELL_TYPES = [
     "Cancer Cells",

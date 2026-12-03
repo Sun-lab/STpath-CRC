@@ -3,7 +3,7 @@
 Fine cell-type predictivity vs CARD prevalence / Moran's I
 ==========================================================
 
-Science Advances R2 (Major Comment 1). Answers when fine immune subtypes
+Answers when fine immune subtypes
 remain predictable from H&E, relative to the aggregated pan-APC target.
 
 Pipeline steps (--step):
@@ -27,8 +27,8 @@ Spatial metrics match the Supplementary Text (CRC / BC shared definition):
 
 Usage
 -----
-  python run_finetype_predictivity.py --config config.yaml --step plots
-  python run_finetype_predictivity.py --config config.yaml --step all
+  python run_fine_celltype_analysis.py --config config.yaml --step plots
+  python run_fine_celltype_analysis.py --config config.yaml --step all
 
 Breast-cancer coauthors: start from config_bc.example.yaml. Keep the Moran
 definition above identical across cancers; only remapping paths / CARD column
@@ -72,7 +72,7 @@ def load_config(path: Path) -> dict[str, Any]:
         "xgb_dir": _p("xgb_dir", base / "xgboost_prediction"),
     }
     xgb = cfg["_resolved"]["xgb_dir"]
-    cfg["_resolved"]["out_dir"] = _p("out_dir", xgb / "R2_M1_FineType_Predictivity")
+    cfg["_resolved"]["out_dir"] = _p("out_dir", xgb / "fine_celltype_prevalence_moran")
     cfg["_resolved"]["important_xlsx"] = _p(
         "important_features_xlsx", xgb / "Important_Features_COAD.xlsx"
     )

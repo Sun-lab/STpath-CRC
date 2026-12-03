@@ -13,7 +13,7 @@ paths:
   prop_dir: null          # default: {base}/Training_celltype_proportion
   feat_dir: null          # default: {base}/Training_features
   xgb_dir: null           # default: {base}/xgboost_prediction
-  out_dir: null           # default: {xgb_dir}/R2_M1_FineType_Predictivity
+  out_dir: null           # default: {xgb_dir}/fine_celltype_prevalence_moran
   important_features_xlsx: null  # default: {xgb_dir}/Important_Features_COAD.xlsx
   important_sheet: "pan-APC Cells"   # sheet with per-model feature lists for Combined LOIO
 

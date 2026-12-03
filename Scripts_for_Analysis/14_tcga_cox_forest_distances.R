@@ -1,7 +1,6 @@
 #!/usr/bin/env Rscript
 
-# R1 Major Comment 6: replace the underpowered stage-stratified KM curves
-# with the continuous-distance Cox models reported in the manuscript.
+# Continuous-distance Cox models for TCGA-COAD (Figure 5C).
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -13,7 +12,7 @@ args <- commandArgs(trailingOnly = TRUE)
 input_file <- if (length(args) >= 1) args[[1]] else
   "/Users/scui2/Desktop/TCGA/TCGA_COAD/TCGA_COAD_Survival_Analysis/COAD_Distance_Clinical_Merged.csv"
 output_dir <- if (length(args) >= 2) args[[2]] else
-  "/Users/scui2/Desktop/STpath_COAD/Figures/R1_M6_Figure5C"
+  "/Users/scui2/Desktop/STpath_COAD/Figures/tcga_cox_forest"
 
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
