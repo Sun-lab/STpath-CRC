@@ -14,15 +14,17 @@ This folder contains the complete computational workflow for STPath-COAD (from d
 
 ### Data Processing Pipeline
 
-![Figure S9: Data Processing 1](../Figures/Figure_S9.png)
+![Figure S13: Data Processing 1](../Figures/Figure_S13.png)
 
-**Figure S9.** 
+**Figure S13.** 
 
-![Figure S10: Data Processing 2](../Figures/Figure_S10.png)
+![Figure S14: Data Processing 2](../Figures/Figure_S14.png)
 
-**Figure S10.** 
+**Figure S14.** 
 
-![Figure S11: Data Processing 3](../Figures/Figure_S11.png)
+![Figure S15: Data Processing 3](../Figures/Figure_S15.png)
+
+**Figure S15.** 
 
 
 ## Dependencies
