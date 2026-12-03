@@ -1,0 +1,117 @@
+# =============================================================================
+# Fine cell-type predictivity vs CARD prevalence / Moran's I  (Breast template)
+#
+# Coauthor checklist:
+#   1. Copy to config.yaml and fill every /path/to/... entry.
+#   2. Align fine_types / card_cols with YOUR breast CARD annotation vocabulary.
+#   3. Point metrics_csv to existing Combined LOIO CSVs when available (skip retrain).
+#   4. Ensure Visium array_row / array_col are reachable via positions.* below.
+#   5. Run:
+#        python run_finetype_predictivity.py --config config.yaml --step plots
+#      or --step all to build props/features/train then plot.
+#
+# Algorithm (must match CRC SI methods; do not change without updating both cancers):
+#   - Prevalence: mean CARD proportion over HQ spots of an individual.
+#   - Moran's I: two-stage — (1) queen-contiguity I per slide on shared array grid
+#     (regions on the same slide share that grid); (2) spot-count–weighted mean
+#     across slides within the individual. See README.md.
+# =============================================================================
+
+cancer: BC
+
+paths:
+  base: /path/to/Breast_Cancer_HE_patches
+  prop_dir: null
+  feat_dir: null
+  xgb_dir: null
+  out_dir: null
+  important_features_xlsx: null   # e.g. Important_Features_BRCA.xlsx
+  important_sheet: "pan-APC Cells"
+
+card_dirs:
+  # Fill with breast CARD result folders (cohort name -> directory of
+  # "*_celltype_proportion_modified.csv"). Add/remove cohorts as needed.
+  CohortA: /path/to/breast/CARD_Results_CohortA
+
+positions:
+  CohortA:
+    kind: spaceranger_spatial
+    dir: /path/to/breast/ST_data
+    # Or use tissue_positions_csv_dir / h5ad — see config_crc.example.yaml
+
+cohorts: [CohortA]
+
+foundation_models: [UNI2h, Virchow, Virchow2, ProvGigapath, Conch]
+
+parent_cell_type:
+  key: pan-APC
+  label: pan-APCs
+  prop_basename: "Other Immune Cells"
+  prop_column: "Other Immune Cells"
+  metrics_csv: null
+  # EDIT: breast CARD column names that define pan-APC
+  card_cols: [B, MYE, PLA, MAS]
+  color: "#4C72B0"
+
+fine_types:
+  B:
+    key: B_Cells
+    label: B Cells
+    card_cols: [B]
+    prop_column: "B Cells"
+    metrics_csv: null
+    color: "#55A868"
+    train: false
+  Myeloid:
+    key: Myeloid_Cells
+    label: Myeloid Cells
+    card_cols: [MYE]
+    prop_column: "Myeloid Cells"
+    metrics_csv: null
+    color: "#C44E52"
+    train: false
+  Plasma:
+    key: Plasma_Cells
+    label: Plasma Cells
+    card_cols: [PLA]
+    prop_column: "Plasma Cells"
+    metrics_csv: null
+    color: "#8172B3"
+    train: true
+  Mast:
+    key: Mast_Cells
+    label: Mast Cells
+    card_cols: [MAS]
+    prop_column: "Mast Cells"
+    metrics_csv: null
+    color: "#CCB974"
+    train: true
+
+cell_type_order: [pan-APC, B, Myeloid, Plasma, Mast]
+
+xgboost:
+  num_boost_round: 800
+  seed: 42
+  params:
+    objective: reg:squarederror
+    eval_metric: rmse
+    tree_method: hist
+    n_jobs: 4
+    eta: 0.01
+    gamma: 0
+    min_child_weight: 5
+    colsample_bytree: 0.05
+    subsample: 0.5
+    alpha: 0.1
+    lambda: 0.01
+    max_depth: 12
+
+moran:
+  min_spots: 10
+  contiguity: queen
+
+plotting:
+  ylabel: "LOIO Pearson r (Combined model)"
+  prevalence_xlabel: "CARD prevalence (mean proportion)"
+  moran_xlabel: "Moran's I"
+  dpi: 300

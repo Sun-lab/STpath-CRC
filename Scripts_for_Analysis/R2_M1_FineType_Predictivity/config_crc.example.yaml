@@ -1,0 +1,128 @@
+# =============================================================================
+# Fine cell-type predictivity vs CARD prevalence / Moran's I  (CRC example)
+# Copy to config.yaml and edit paths for your machine.
+#
+# Breast-cancer coauthors: start from config_bc.example.yaml instead.
+# =============================================================================
+
+cancer: CRC
+
+paths:
+  # Root for training proportions, foundation-model features, and XGBoost outputs
+  base: /path/to/Colorectal_Cancer_HE_patches
+  prop_dir: null          # default: {base}/Training_celltype_proportion
+  feat_dir: null          # default: {base}/Training_features
+  xgb_dir: null           # default: {base}/xgboost_prediction
+  out_dir: null           # default: {xgb_dir}/R2_M1_FineType_Predictivity
+  important_features_xlsx: null  # default: {xgb_dir}/Important_Features_COAD.xlsx
+  important_sheet: "pan-APC Cells"   # sheet with per-model feature lists for Combined LOIO
+
+# CARD proportion CSVs: "{region_id}_celltype_proportion_modified.csv"
+card_dirs:
+  Cody: /path/to/CARD_Results_Regions
+  FH: /path/to/FredHutch_Colorectal/CARD_Results_Regions
+  HEST: /path/to/hest_data/CARD_Results
+
+# Visium array coordinates (array_row / array_col) per cohort
+positions:
+  Cody:
+    kind: tissue_positions_csv_dir
+    dir: /path/to/ST_level3_data_Cody
+    # files named "{slide_id}_tissue_positions.csv"; slide_id from sample via regex below
+    slide_regex: "^(\\d+_[A-Z]+_\\d+)"
+  FH:
+    kind: spaceranger_spatial
+    dir: /path/to/FredHutch_Colorectal/ST_data
+    # looks under {dir}/{slide_id}/spatial/tissue_positions*.csv
+    # slide_id = sample_id.split("_region")[0]
+  HEST:
+    kind: h5ad
+    dir: /path/to/hest_data/st
+    # files named "{sample_id}.h5ad"; prefers obs array_row/array_col
+
+cohorts: [Cody, FH, HEST]
+
+foundation_models: [UNI2h, Virchow, Virchow2, ProvGigapath, Conch]
+
+# Parent (aggregated) immune label used as Combined-feature source / baseline
+parent_cell_type:
+  key: pan-APC
+  label: pan-APCs
+  # Training proportion CSVs / feature files use this name:
+  prop_basename: "Other Immune Cells"
+  prop_column: "Other Immune Cells"
+  # Existing Combined LOIO metrics CSV (Individual, Pearson, Spearman, n_test_samples)
+  metrics_csv: null  # default: {xgb_dir}/Other Immune Cells_Combined_individual_level_ratio100/individual_metrics_individual_level.csv
+  # CARD columns that sum to the parent (for prevalence / Moran on the parent)
+  card_cols: [B, MYE, PLA, MAS]
+  color: "#4C72B0"
+
+# Fine subtypes to (optionally) train + always evaluate for prevalence / Moran
+# For CRC these are subtypes of pan-APC. For BC, remap card_cols / prop names.
+fine_types:
+  B:
+    key: B_Cells
+    label: B Cells
+    card_cols: [B]
+    prop_column: "B Cells"
+    # If metrics_csv is set, training is skipped for this type
+    metrics_csv: null  # default: {xgb_dir}/B_Cells_Combined_individual_level/individual_metrics.csv
+    color: "#55A868"
+    train: false       # B already trained in main pipeline
+  Myeloid:
+    key: Myeloid_Cells
+    label: Myeloid Cells
+    card_cols: [MYE]
+    prop_column: "Myeloid Cells"
+    metrics_csv: null
+    color: "#C44E52"
+    train: false
+  Plasma:
+    key: Plasma_Cells
+    label: Plasma Cells
+    card_cols: [PLA]
+    prop_column: "Plasma Cells"
+    metrics_csv: null
+    color: "#8172B3"
+    train: true        # build props/features + Combined LOIO if metrics missing
+  Mast:
+    key: Mast_Cells
+    label: Mast Cells
+    card_cols: [MAS]
+    prop_column: "Mast Cells"
+    metrics_csv: null
+    color: "#CCB974"
+    train: true
+
+# Plot / table cell-type order (keys matching parent + fine_types)
+cell_type_order: [pan-APC, B, Myeloid, Plasma, Mast]
+
+xgboost:
+  num_boost_round: 800
+  seed: 42
+  # Same hyperparams as main Combined LOIO (CRC)
+  params:
+    objective: reg:squarederror
+    eval_metric: rmse
+    tree_method: hist
+    n_jobs: 4
+    eta: 0.01
+    gamma: 0
+    min_child_weight: 5
+    colsample_bytree: 0.05
+    subsample: 0.5
+    alpha: 0.1
+    lambda: 0.01
+    max_depth: 12
+
+moran:
+  # Minimum spots on a slide to compute I (SI methods)
+  min_spots: 10
+  # Contiguity: queen = 8-neighbor on (array_row, array_col)
+  contiguity: queen
+
+plotting:
+  ylabel: "LOIO Pearson r (Combined model)"
+  prevalence_xlabel: "CARD prevalence (mean proportion)"
+  moran_xlabel: "Moran's I"
+  dpi: 300

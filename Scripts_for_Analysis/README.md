@@ -64,14 +64,15 @@ This directory contains scripts for generating all figures, supplementary figure
 
 ## Supplementary Figures
 
-### Figure S1: pan-APC Analysis and Gene Expression Prediction
+### Figure S1 (R2): Fine cell-type predictivity vs prevalence / Moran’s I
+- **Script**: `R2_M1_FineType_Predictivity/run_finetype_predictivity.py`
+- **Config**: `R2_M1_FineType_Predictivity/config_crc.example.yaml` (BC: `config_bc.example.yaml`)
+- **Purpose**: Combined LOIO Pearson *r* for pan-APC vs B / Myeloid / Plasma / Mast, related to CARD prevalence and two-stage Moran’s *I*
+- **Docs**: `R2_M1_FineType_Predictivity/README.md` (breast-cancer coauthors should start here)
+
+### Legacy helper (pre-R2 S1 panels)
 - **Script**: `FigureS1.py`
-- **Purpose**: Validates pan-APC (B cells + Myeloid cells) grouping strategy and demonstrates gene expression prediction capability
-- **Key Features**:
-  - Comparison of separate vs. combined immune cell prediction
-  - Gene expression prediction from histopathology features
-  - Partial correlation analysis between cell types and gene expression
-  - Model contribution analysis
+- **Purpose**: Earlier pan-APC / gene-expression helper panels (numbering superseded in R2)
 
 ### Figure S2-S4: Cross-reference Figures
 - **Script**: `FigureS2-S4.py`

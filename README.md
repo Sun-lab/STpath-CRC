@@ -85,11 +85,20 @@ STPath_COAD/
 │   └── StepD_TCGA_Data_Preparation/
 │       └── TCGA_COAD_DCM_to_TIFF.py
 │
-├── Figures/                       # Manuscript figures and supplementary figures
+├── Figures/                       # Manuscript figures (Figure1–6, Figure_S1–S17)
 ├── config_template.yaml           # Configuration template
 ├── README.md                      # This file
 └── LICENSE                        # License information
 ```
+
+### Revision analyses (Science Advances R1/R2)
+
+| Path | Description |
+|---|---|
+| `Scripts_for_Analysis/R2_M1_FineType_Predictivity/` | **Fine subtypes vs CARD prevalence / Moran’s I** (R2 Major 1). YAML-configurable for CRC and BC reuse — see that folder’s README. |
+| `Scripts_for_Analysis/R1_responses/` | Additional reviewer-response scripts (LISI, MuSiC bridge, ST-Net–style baseline, DeepPT, Cox forest). |
+
+Figures in `Figures/` were refreshed for the R2 resubmission (`Figure1.png` includes the updated schematic; `Figure_S1.png` is the fine-type prevalence / Moran panel figure).
 
 ## Workflow Overview
 
